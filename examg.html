@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trivia de Geografía</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #2d1b69 100%);
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      bottom: -50px;
+      right: -50px;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, #4a90e2 0%, #2e5984 30%, #1e3a5f 60%, #0f1419 100%);
+      border-radius: 50%;
+      box-shadow: 
+        0 0 100px rgba(74, 144, 226, 0.3),
+        inset -30px -30px 60px rgba(0, 0, 0, 0.3),
+        inset 20px 20px 40px rgba(255, 255, 255, 0.1);
+      z-index: 1;
+    }
+
+    body::after {
+      content: '🛸';
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      font-size: 3em;
+      z-index: 1;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(5deg); }
+    }
+
+    html {
+      height: 100%;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 700px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      padding: 40px;
+      margin: 20px;
+      position: relative;
+      z-index: 2;
+      backdrop-filter: blur(10px);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .title {
+      font-size: 2.5em;
+      color: #2d3748;
+      margin: 0 0 10px 0;
+      font-weight: bold;
+    }
+
+    .subtitle {
+      font-size: 1.2em;
+      color: #718096;
+      margin: 0;
+    }
+
+    .start-screen {
+      text-align: center;
+    }
+
+    .start-button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      font-size: 1.2em;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: bold;
+    }
+
+    .start-button:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .quiz-screen {
+      display: none;
+    }
+
+    .progress-bar {
+      background: #e2e8f0;
+      height: 10px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      height: 100%;
+      transition: width 0.3s;
+    }
+
+    .question-counter {
+      text-align: center;
+      color: #718096;
+      margin-bottom: 20px;
+      font-size: 1.1em;
+    }
+
+    .question-text {
+      font-size: 1.5em;
+      color: #2d3748;
+      margin-bottom: 30px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .option-button {
+      background: #f7fafc;
+      border: 2px solid #e2e8f0;
+      padding: 15px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1.1em;
+      text-align: left;
+      color: #2d3748;
+    }
+
+    .option-button:hover {
+      background: #edf2f7;
+      border-color: #cbd5e0;
+      transform: translateX(5px);
+    }
+
+    .option-button.selected {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .option-button.correct {
+      background: #48bb78;
+      color: white;
+      border-color: #48bb78;
+    }
+
+    .option-button.incorrect {
+      background: #f56565;
+      color: white;
+      border-color: #f56565;
+    }
+
+    .option-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .next-button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      font-size: 1.1em;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: block;
+      margin: 0 auto;
+      font-weight: bold;
+    }
+
+    .next-button:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+    }
+
+    .next-button:disabled {
+      background: #cbd5e0;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .results-screen {
+      display: none;
+      text-align: center;
+    }
+
+    .score-display {
+      font-size: 3em;
+      color: #667eea;
+      font-weight: bold;
+      margin: 20px 0;
+    }
+
+    .score-message {
+      font-size: 1.5em;
+      color: #2d3748;
+      margin-bottom: 30px;
+    }
+
+    .restart-button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      font-size: 1.2em;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: bold;
+    }
+
+    .restart-button:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .emoji {
+      font-size: 4em;
+      margin-bottom: 20px;
+    }
+
+    .question-selector {
+      margin-bottom: 20px;
+    }
+
+    .question-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 15px;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .question-number {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      font-size: 1.2em;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .question-number:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .question-number.completed {
+      background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .question-number.completed:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    .question-number.incorrect {
+      background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+    }
+
+    .question-number.incorrect:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(245, 101, 101, 0.4);
+    }
+
+    .single-question-mode {
+      display: none;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <div class="header">
+    <h1 class="title" id="gameTitle">🌍 Trivia de Geografía</h1>
+    <p class="subtitle" id="gameSubtitle">¡Pon a prueba tus conocimientos!</p>
+   </div>
+   <div class="start-screen" id="startScreen">
+    <div class="question-selector">
+     <h3 style="text-align: center; color: #2d3748; margin-bottom: 20px;">Selecciona una pregunta:</h3>
+     <div class="question-grid" id="questionGrid"><!-- Los números de preguntas se generarán aquí -->
+     </div>
+    </div>
+    <div style="text-align: center; margin-top: 30px;"><button class="start-button" id="startButton">Preguntas Aleatorias</button>
+    </div>
+   </div>
+   <div class="quiz-screen" id="quizScreen">
+    <div class="progress-bar">
+     <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="question-counter" id="questionCounter">
+     Pregunta 1 de 10
+    </div>
+    <div class="question-text" id="questionText"></div>
+    <div class="options" id="optionsContainer"></div><button class="next-button" id="nextButton" disabled>Siguiente Pregunta</button>
+   </div>
+   <div class="results-screen" id="resultsScreen">
+    <div class="emoji" id="resultEmoji">
+     🎉
+    </div>
+    <div class="score-display" id="scoreDisplay">
+     0/10
+    </div>
+    <div class="score-message" id="scoreMessage">
+     ¡Excelente trabajo!
+    </div><button class="restart-button" id="restartButton">Volver al Inicio</button>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      game_title: "🌍 Trivia de Geografía ^^",
+      game_subtitle: "¡Pon a prueba tus conocimientos!",
+      start_button_text: "Preguntas Aleatorias",
+      next_button_text: "Siguiente Pregunta",
+      restart_button_text: "Volver al Inicio"
+    };
+
+    const questions = [
+      {
+        question: "¿Cuál es la edad aproximada de la Tierra?",
+        options: ["2,500 millones de años", "3,200 millones de años", "4,600 millones de años", "5,800 millones de años"],
+        correct: 2
+      },
+      {
+        question: "¿Cuál es la forma real de la Tierra?",
+        options: ["Esfera perfecta", "Geoide", "Elipsoide", "Cilindro"],
+        correct: 1
+      },
+      {
+        question: "¿Cuál es el diámetro aproximado de la Tierra?",
+        options: ["10,500 km", "12,742 km", "15,200 km", "18,900 km"],
+        correct: 1
+      },
+      {
+        question: "¿Cuál es la gravedad de la Tierra?",
+        options: ["8.5 m/s²", "9.8 m/s²", "11.2 m/s²", "12.1 m/s²"],
+        correct: 1
+      },
+      {
+        question: "¿Qué es la rotación de la Tierra?",
+        options: ["Girar alrededor del Sol", "Girar sobre su propio eje", "Moverse en línea recta", "Cambiar de forma"],
+        correct: 1
+      },
+      {
+        question: "¿Cuál es la distancia aproximada de la troposfera?",
+        options: ["10 km", "20 km", "35 km", "50 km"],
+        correct: 1
+      },
+      {
+        question: "¿Cuál es la distancia aproximada de la estratosfera?",
+        options: ["30 km", "50 km", "75 km", "100 km"],
+        correct: 1
+      },
+      {
+        question: "¿Cuál es la distancia aproximada de la mesosfera?",
+        options: ["65 km", "85 km", "105 km", "125 km"],
+        correct: 1
+      },
+      {
+        question: "¿Cuál es la distancia aproximada de la termosfera?",
+        options: ["500 km", "690 km", "850 km", "1,000 km"],
+        correct: 1
+      },
+      {
+        question: "¿Cuál es la distancia aproximada de la exosfera?",
+        options: ["5,000 km", "7,500 km", "10,000 km", "15,000 km"],
+        correct: 2
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let selectedAnswer = null;
+    let gameMode = 'full'; // 'full' o 'single'
+    let singleQuestionIndex = 0;
+    let completedQuestions = new Set(); // Para rastrear preguntas completadas correctamente
+    let incorrectQuestions = new Set(); // Para rastrear preguntas respondidas incorrectamente
+    let shuffledQuestions = []; // Para almacenar las preguntas mezcladas
+
+    const startScreen = document.getElementById('startScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultsScreen = document.getElementById('resultsScreen');
+    const startButton = document.getElementById('startButton');
+    const nextButton = document.getElementById('nextButton');
+    const restartButton = document.getElementById('restartButton');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const questionCounter = document.getElementById('questionCounter');
+    const progressFill = document.getElementById('progressFill');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const scoreMessage = document.getElementById('scoreMessage');
+    const resultEmoji = document.getElementById('resultEmoji');
+    const questionGrid = document.getElementById('questionGrid');
+
+    // Función para mezclar un array (algoritmo Fisher-Yates)
+    function shuffleArray(array) {
+      const shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    function initializeQuestionGrid() {
+      questionGrid.innerHTML = '';
+      for (let i = 1; i <= questions.length; i++) {
+        const button = document.createElement('button');
+        button.className = 'question-number';
+        button.textContent = i;
+        button.id = `question-btn-${i - 1}`;
+        
+        // Si la pregunta está completada correctamente, deshabilitar
+        if (completedQuestions.has(i - 1)) {
+          button.classList.add('completed');
+          button.disabled = true;
+          button.onclick = null;
+        } else {
+          // Si la pregunta fue respondida incorrectamente, marcar en rojo
+          if (incorrectQuestions.has(i - 1)) {
+            button.classList.add('incorrect');
+          }
+          button.onclick = () => startSingleQuestion(i - 1);
+        }
+        
+        questionGrid.appendChild(button);
+      }
+    }
+
+    function startGame() {
+      gameMode = 'full';
+      currentQuestion = 0;
+      score = 0;
+      selectedAnswer = null;
+      
+      // Mezclar las preguntas al inicio del juego
+      shuffledQuestions = shuffleArray(questions);
+      
+      startScreen.style.display = 'none';
+      quizScreen.style.display = 'block';
+      resultsScreen.style.display = 'none';
+      loadQuestion();
+    }
+
+    function startSingleQuestion(questionIndex) {
+      gameMode = 'single';
+      singleQuestionIndex = questionIndex;
+      currentQuestion = 0;
+      score = 0;
+      selectedAnswer = null;
+      startScreen.style.display = 'none';
+      quizScreen.style.display = 'block';
+      resultsScreen.style.display = 'none';
+      loadSingleQuestion();
+    }
+
+    function loadQuestion() {
+      selectedAnswer = null;
+      nextButton.disabled = true;
+      
+      const question = shuffledQuestions[currentQuestion];
+      questionText.textContent = question.question;
+      questionCounter.textContent = `Pregunta ${currentQuestion + 1} de ${shuffledQuestions.length}`;
+      
+      const progress = ((currentQuestion) / shuffledQuestions.length) * 100;
+      progressFill.style.width = progress + '%';
+      
+      optionsContainer.innerHTML = '';
+      
+      question.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.className = 'option-button';
+        button.textContent = option;
+        button.onclick = () => selectAnswer(index);
+        optionsContainer.appendChild(button);
+      });
+    }
+
+    function loadSingleQuestion() {
+      selectedAnswer = null;
+      nextButton.disabled = true;
+      nextButton.textContent = 'Ver Respuesta';
+      
+      const question = questions[singleQuestionIndex];
+      questionText.textContent = question.question;
+      questionCounter.textContent = `Pregunta ${singleQuestionIndex + 1}`;
+      
+      progressFill.style.width = '0%';
+      
+      optionsContainer.innerHTML = '';
+      
+      question.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.className = 'option-button';
+        button.textContent = option;
+        button.onclick = () => selectAnswer(index);
+        optionsContainer.appendChild(button);
+      });
+    }
+
+    function selectAnswer(index) {
+      if (selectedAnswer !== null) return;
+      
+      selectedAnswer = index;
+      const question = gameMode === 'single' ? questions[singleQuestionIndex] : shuffledQuestions[currentQuestion];
+      const buttons = optionsContainer.querySelectorAll('.option-button');
+      
+      buttons.forEach((button, i) => {
+        button.disabled = true;
+        if (i === question.correct) {
+          button.classList.add('correct');
+        } else if (i === selectedAnswer) {
+          button.classList.add('incorrect');
+        }
+      });
+      
+      if (gameMode === 'single') {
+        if (selectedAnswer === question.correct) {
+          // Respuesta correcta: marcar como completada y regresar automáticamente
+          completedQuestions.add(singleQuestionIndex);
+          incorrectQuestions.delete(singleQuestionIndex); // Remover de incorrectas si estaba ahí
+          score++;
+          
+          // Regresar automáticamente después de 1.5 segundos
+          setTimeout(() => {
+            startScreen.style.display = 'block';
+            quizScreen.style.display = 'none';
+            initializeQuestionGrid(); // Actualizar la grilla
+          }, 1500);
+        } else {
+          // Respuesta incorrecta: marcar como incorrecta y regresar automáticamente
+          incorrectQuestions.add(singleQuestionIndex);
+          
+          // Regresar automáticamente después de 2 segundos
+          setTimeout(() => {
+            startScreen.style.display = 'block';
+            quizScreen.style.display = 'none';
+            nextButton.textContent = 'Ver Respuesta';
+            initializeQuestionGrid(); // Actualizar la grilla
+          }, 2000);
+        }
+      } else {
+        // En modo aleatorio, siempre contar la respuesta y avanzar automáticamente
+        if (selectedAnswer === question.correct) {
+          score++;
+        }
+        
+        // Avanzar automáticamente después de 1.5 segundos
+        setTimeout(() => {
+          currentQuestion++;
+          
+          if (currentQuestion < shuffledQuestions.length) {
+            loadQuestion();
+          } else {
+            showResults();
+          }
+        }, 1500);
+      }
+    }
+
+    function nextQuestion() {
+      if (gameMode === 'single') {
+        // En modo pregunta individual, regresar al menú principal
+        startScreen.style.display = 'block';
+        quizScreen.style.display = 'none';
+        resultsScreen.style.display = 'none';
+        nextButton.textContent = 'Siguiente Pregunta';
+        initializeQuestionGrid(); // Actualizar la grilla al regresar
+        return;
+      }
+      
+      currentQuestion++;
+      
+      if (currentQuestion < shuffledQuestions.length) {
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      quizScreen.style.display = 'none';
+      resultsScreen.style.display = 'block';
+      
+      scoreDisplay.textContent = `${score}/${shuffledQuestions.length}`;
+      
+      const percentage = (score / shuffledQuestions.length) * 100;
+      
+      if (percentage === 100) {
+        resultEmoji.textContent = '🏆';
+        scoreMessage.textContent = '¡Perfecto!';
+      } else if (percentage >= 70) {
+        resultEmoji.textContent = '🎉';
+        scoreMessage.textContent = '¡Excelente trabajo!';
+      } else if (percentage >= 50) {
+        resultEmoji.textContent = '👍';
+        scoreMessage.textContent = '¡Bien hecho!';
+      } else {
+        resultEmoji.textContent = '📚';
+        scoreMessage.textContent = '¡Todo mal!';
+      }
+    }
+
+    function restartGame() {
+      // Reiniciar todos los estados
+      completedQuestions.clear();
+      incorrectQuestions.clear();
+      score = 0;
+      currentQuestion = 0;
+      
+      startScreen.style.display = 'block';
+      quizScreen.style.display = 'none';
+      resultsScreen.style.display = 'none';
+      nextButton.textContent = 'Siguiente Pregunta';
+      
+      // Actualizar la grilla para mostrar todas las preguntas disponibles
+      initializeQuestionGrid();
+    }
+
+    // Inicializar la grilla de preguntas al cargar la página
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeQuestionGrid();
+    });
+
+    startButton.addEventListener('click', startGame);
+    nextButton.addEventListener('click', nextQuestion);
+    restartButton.addEventListener('click', restartGame);
+
+    // Inicializar inmediatamente si el DOM ya está listo
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initializeQuestionGrid);
+    } else {
+      initializeQuestionGrid();
+    }
+
+    async function onConfigChange(config) {
+      const gameTitle = document.getElementById('gameTitle');
+      const gameSubtitle = document.getElementById('gameSubtitle');
+      const startBtn = document.getElementById('startButton');
+      const nextBtn = document.getElementById('nextButton');
+      const restartBtn = document.getElementById('restartButton');
+
+      gameTitle.textContent = config.game_title || defaultConfig.game_title;
+      gameSubtitle.textContent = config.game_subtitle || defaultConfig.game_subtitle;
+      startBtn.textContent = config.start_button_text || defaultConfig.start_button_text;
+      nextBtn.textContent = config.next_button_text || defaultConfig.next_button_text;
+      restartBtn.textContent = config.restart_button_text || defaultConfig.restart_button_text;
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["game_title", config.game_title || defaultConfig.game_title],
+          ["game_subtitle", config.game_subtitle || defaultConfig.game_subtitle],
+          ["start_button_text", config.start_button_text || defaultConfig.start_button_text],
+          ["next_button_text", config.next_button_text || defaultConfig.next_button_text],
+          ["restart_button_text", config.restart_button_text || defaultConfig.restart_button_text]
+        ])
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99a5646f1165ae76',t:'MTc2MjQ0MDUxMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
